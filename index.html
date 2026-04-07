@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mini Image Editor</title>
+</head>
+<body>
+
+<h2>Mini Image Editor 🎨</h2>
+
+<input type="file" id="upload">
+<br><br>
+
+<button onclick="applyEffect('blur')">Blur</button>
+<button onclick="applyEffect('grayscale')">Grayscale</button>
+<button onclick="applyEffect('invert')">Invert</button>
+<button onclick="resetImage()">Reset</button>
+
+<br><br>
+
+<canvas id="canvas"></canvas>
+
+<script>
+let canvas = document.getElementById("canvas");
+let ctx = canvas.getContext("2d");
+let originalImage = null;
+
+document.getElementById("upload").addEventListener("change", function(e) {
+  let file = e.target.files[0];
+  let img = new Image();
+  img.onload = function() {
+    canvas.width = img.width;
+    canvas.height = img.height;
+    ctx.drawImage(img, 0, 0);
+    originalImage = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  };
+  img.src = URL.createObjectURL(file);
+});
+
+function applyEffect(effect) {
+  if (!originalImage) return;
+
+  let imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  let data = imageData.data;
+
+  for (let i = 0; i < data.length; i += 4) {
+    let r = data[i];
+    let g = data[i+1];
+    let b = data[i+2];
+
+    if (effect === "grayscale") {
+      let avg = (r + g + b) / 3;
+      data[i] = data[i+1] = data[i+2] = avg;
+    }
+
+    if (effect === "invert") {
+      data[i] = 255 - r;
+      data[i+1] = 255 - g;
+      data[i+2] = 255 - b;
+    }
+  }
+
+  ctx.putImageData(imageData, 0, 0);
+
+  if (effect === "blur") {
+    canvas.style.filter = "blur(5px)";
+  } else {
+    canvas.style.filter = "none";
+  }
+}
+
+function resetImage() {
+  if (originalImage) {
+    ctx.putImageData(originalImage, 0, 0);
+    canvas.style.filter = "none";
+  }
+}
+</script>
+
+</body>
+</html>
